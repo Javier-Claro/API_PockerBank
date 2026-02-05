@@ -1,0 +1,76 @@
+# src/main/resources/application.yaml
+
+spring:
+  # 0. Auto-configuración: deshabilitamos OAuth2 si GOOGLE_CLIENT_ID está vacío
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.security.oauth2.client.servlet.OAuth2ClientAutoConfiguration
+  
+  # 1. Configuración de la base de datos (PostgreSQL en Docker)
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  # 2. Configuración de JPA/Hibernate
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    defer-datasource-initialization: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  # 3. Configuración de Email
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${EMAIL_USERNAME}
+    password: ${EMAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+        transport:
+          protocol: smtp
+
+  # Configuración para inicialización de datos (data.sql)
+  sql:
+    init:
+      mode: always
+
+  # 6. Configuración de OAuth2 con Google (Opcional)
+  # NOTA: Si los valores están vacíos, Spring deshabilitará automáticamente OAuth2
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:placeholder}
+            client-secret: ${GOOGLE_CLIENT_SECRET:placeholder}
+            scope: openid,email,profile
+
+
+# 4. Configuración del Servidor Web
+server:
+  port: 8081
+
+# 5. Configuración de Jasypt para encriptación
+jasypt:
+  encryptor:
+    password: ${JASYPT_ENCRYPTOR_PASSWORD}
+    algorithm: PBEWithMD5AndDES
+    iv-generator-classname: org.jasypt.iv.NoIvGenerator
+    bean: jasyptStringEncryptor
+
+# Logging
+logging:
+  level:
+    com.API.app: DEBUG
+  file:
+    name: logs/app.log

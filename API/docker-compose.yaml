@@ -1,0 +1,48 @@
+services:
+  # --------------------------------------------------------------------------
+  # SERVICIO DE LA API DE SPRING BOOT
+  # --------------------------------------------------------------------------
+  api:
+    build: . 
+    container_name: pocketbank-api-app
+    ports:
+      - "8081:8081"
+    restart: always
+    # Esto le dice a Docker que cargue las variables del archivo .env
+    env_file:
+      - .env
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/project_db 
+      SPRING_DATASOURCE_USERNAME: myuser
+      SPRING_DATASOURCE_PASSWORD: mypass
+      # Tomará los valores definidos en tu archivo .env
+      EMAIL_USERNAME: ${EMAIL_USERNAME}
+      EMAIL_PASSWORD: ${EMAIL_PASSWORD}
+      JASYPT_ENCRYPTOR_PASSWORD: ${JASYPT_ENCRYPTOR_PASSWORD}
+      # Google OAuth2 Configuration
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+    depends_on:
+      - db
+    networks:
+      - pocketbank-network
+
+  # --------------------------------------------------------------------------
+  # SERVICIO DE LA BASE DE DATOS POSTGRESQL
+  # --------------------------------------------------------------------------
+  db:
+    image: postgres:15-alpine
+    container_name: pocketbank-db
+    restart: always
+    environment:
+      POSTGRES_DB: project_db
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypass
+    ports:
+      - "5432:5432"
+    networks:
+      - pocketbank-network
+
+networks:
+  pocketbank-network:
+    driver: bridge
